@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07020f">
+<title>KIO RADAR — by 2BOYZER</title>
+<style>
+:root{
+  --bg:#07020f;--panel:#10091b;--panel2:#171022;--text:#f8f5ff;--muted:#a89bb8;
+  --pink:#ff3eb5;--violet:#8b5cff;--blue:#42c8ff;--line:#2b1d3d;--green:#58e0a0;
+}
+*{box-sizing:border-box} html,body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif}
+body{min-height:100vh;background:
+ radial-gradient(700px 420px at 85% 0%,rgba(139,92,255,.18),transparent 60%),
+ radial-gradient(600px 420px at 10% 35%,rgba(255,62,181,.10),transparent 65%),var(--bg)}
+button,input{font:inherit} button{color:inherit}
+.app{max-width:760px;margin:auto;padding:22px 18px 100px}
+header{display:flex;align-items:center;justify-content:space-between;margin:4px 0 26px}
+.brand h1{font-size:27px;letter-spacing:-1.5px;margin:0;font-weight:850}
+.brand p{margin:5px 0 0;color:#c8b8d5;font-size:12px;letter-spacing:4px;font-weight:700}
+.icon{width:44px;height:44px;border:1px solid #56356b;background:#160d20;border-radius:15px;display:grid;place-items:center}
+.icon span{font-size:21px}
+.hero{padding:24px;border:1px solid var(--line);border-radius:25px;background:linear-gradient(145deg,rgba(255,62,181,.10),rgba(66,200,255,.04) 55%,rgba(139,92,255,.10));overflow:hidden;position:relative}
+.hero:after{content:"";position:absolute;width:180px;height:180px;border-radius:50%;right:-75px;top:-75px;background:radial-gradient(circle,rgba(255,62,181,.28),transparent 68%);filter:blur(5px)}
+.kicker{color:#d7c9e3;font-size:12px;text-transform:uppercase;letter-spacing:2px}
+.hero h2{font-size:34px;line-height:1.02;margin:9px 0 12px;letter-spacing:-1.8px}
+.hero p{color:var(--muted);margin:0;max-width:520px;line-height:1.5}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:18px}
+.stat{background:rgba(0,0,0,.18);border:1px solid var(--line);border-radius:16px;padding:12px}
+.stat b{display:block;font-size:19px}.stat small{color:var(--muted)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}
+.btn{border:1px solid var(--line);background:#120a1c;border-radius:16px;padding:14px 12px;font-weight:750;cursor:pointer}
+.btn.primary{background:linear-gradient(100deg,#ff3eb5,#8b5cff);border:0}
+.btn.ghost{background:transparent}
+.section{margin-top:26px}.sectionhead{display:flex;align-items:end;justify-content:space-between;margin-bottom:12px}
+.section h3{font-size:19px;margin:0}.sectionhead span{font-size:12px;color:var(--muted)}
+.search{display:flex;gap:9px;margin-bottom:12px}
+.search input{width:100%;background:#0d0715;border:1px solid var(--line);color:var(--text);border-radius:15px;padding:13px 14px;outline:none}
+.search input:focus{border-color:#7849a0}
+.list{display:grid;gap:10px}
+.card{display:flex;align-items:center;gap:12px;padding:13px;border:1px solid var(--line);background:linear-gradient(120deg,#10091a,#0c0612);border-radius:18px;animation:slide .35s ease both}
+.avatar{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#ff3eb5,#6c5cff 55%,#42c8ff);display:grid;place-items:center;font-weight:850;flex:none}
+.info{min-width:0;flex:1}.info b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.info small{color:var(--muted)}
+.card .go{border:1px solid #49305c;background:#170d22;border-radius:12px;padding:9px 10px;cursor:pointer}
+.badge{display:inline-block;margin-top:5px;padding:3px 7px;border-radius:8px;background:#1d1228;color:#cdbbda;font-size:10px}
+.empty{border:1px dashed #342341;border-radius:17px;padding:25px;text-align:center;color:var(--muted)}
+.nav{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);width:min(720px,calc(100% - 28px));padding:8px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;border:1px solid #30213e;background:rgba(13,7,20,.88);backdrop-filter:blur(18px);border-radius:20px;z-index:20}
+.nav button{border:0;background:transparent;padding:11px;border-radius:14px;color:#988aa8}.nav button.active{background:#21132f;color:#fff}
+.page{display:none}.page.active{display:block}
+.toast{position:fixed;top:18px;left:50%;transform:translateX(-50%) translateY(-20px);opacity:0;pointer-events:none;background:#191024;border:1px solid #5b3a72;padding:11px 15px;border-radius:13px;z-index:50;transition:.25s}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.68);display:none;align-items:end;justify-content:center;z-index:40}
+.sheet{width:min(760px,100%);background:#0f0817;border:1px solid #39254b;border-bottom:0;border-radius:25px 25px 0 0;padding:22px}
+.sheet h3{margin:0 0 8px}.sheet p{color:var(--muted);font-size:13px;line-height:1.45}
+textarea{width:100%;min-height:150px;background:#09040e;border:1px solid var(--line);color:#fff;border-radius:15px;padding:13px;resize:vertical;outline:none}
+.sheet .row{display:flex;gap:9px;margin-top:10px}.sheet .row button{flex:1}
+@keyframes slide{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+@media(max-width:480px){.hero h2{font-size:30px}.stats{gap:7px}.stat{padding:10px 8px}.stat small{font-size:10px}}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+<main class="app">
+<header>
+  <div class="brand"><h1>KIO RADAR</h1><p>BY 2BOYZER</p></div>
+  <button class="icon" onclick="showPage('radar')" aria-label="Accueil"><span>⌂</span></button>
+</header>
+
+<section id="radar" class="page active">
+  <div class="hero">
+    <div class="kicker">Instagram • sélection manuelle</div>
+    <h2>Ton radar, sans automatiser les likes.</h2>
+    <p>Centralise les comptes à vérifier, ouvre Instagram en un geste et marque ceux que tu as déjà vus. Les comptes vus passent dans l'historique et ne sont plus proposés.</p>
+    <div class="stats">
+      <div class="stat"><b id="pendingCount">0</b><small>à voir</small></div>
+      <div class="stat"><b id="seenCount">0</b><small>historique</small></div>
+      <div class="stat"><b id="totalCount">0</b><small>total</small></div>
+    </div>
+  </div>
+  <div class="actions">
+    <button class="btn primary" onclick="openImport()">＋ Ajouter plusieurs</button>
+    <button class="btn" onclick="openInstagram()">◎ Ouvrir Instagram</button>
+  </div>
+
+  <div class="section">
+    <div class="sectionhead"><h3>Propositions</h3><span>triées automatiquement</span></div>
+    <div class="search"><input id="filter" placeholder="Rechercher un @..." oninput="render()"></div>
+    <div class="list" id="pendingList"></div>
+  </div>
+</section>
+
+<section id="history" class="page">
+  <div class="section" style="margin-top:0">
+    <div class="sectionhead"><h3>Historique</h3><span>déjà consultés</span></div>
+    <p style="color:var(--muted);font-size:13px;line-height:1.5">Les comptes que tu marques comme vus restent ici si tu veux revenir dessus, mais ils ne réapparaissent plus dans les propositions.</p>
+    <div class="list" id="historyList"></div>
+    <button class="btn ghost" style="width:100%;margin-top:12px" onclick="clearHistory()">Vider l'historique</button>
+  </div>
+</section>
+
+<section id="settings" class="page">
+  <div class="section" style="margin-top:0">
+    <div class="sectionhead"><h3>KIO RADAR</h3><span>by 2BOYZER</span></div>
+    <div class="card"><div class="avatar">K</div><div class="info"><b>Navigation rapide</b><small>Le bouton Instagram ouvre Instagram. Le bouton KIO RADAR te ramène ici.</small></div></div>
+    <div class="card" style="margin-top:10px"><div class="avatar">↗</div><div class="info"><b>Protection anti-spam</b><small>Aucun like automatique : l'action finale reste faite par toi sur Instagram.</small></div></div>
+    <div class="card" style="margin-top:10px"><div class="avatar">✦</div><div class="info"><b>Stockage local</b><small>Ta liste et ton historique sont conservés dans ce navigateur.</small></div></div>
+  </div>
+</section>
+</main>
+
+<nav class="nav">
+  <button class="active" onclick="showPage('radar')">◉<br><small>Radar</small></button>
+  <button onclick="showPage('history')">◷<br><small>Historique</small></button>
+  <button onclick="showPage('settings')">⚙<br><small>Réglages</small></button>
+</nav>
+
+<div class="modal" id="modal" onclick="if(event.target===this)closeImport()">
+ <div class="sheet">
+  <h3>Ajouter plusieurs comptes</h3>
+  <p>Colle les @, un par ligne ou séparés par des espaces/virgules. Les doublons sont automatiquement retirés.</p>
+  <textarea id="bulk" placeholder="@compte1&#10;@compte2&#10;@compte3"></textarea>
+  <div class="row"><button class="btn" onclick="closeImport()">Annuler</button><button class="btn primary" onclick="importAccounts()">Ajouter</button></div>
+ </div>
+</div>
+
+<script>
+const KEY='kio-radar-accounts-v2';
+let state=JSON.parse(localStorage.getItem(KEY)||'{"pending":[],"seen":[]}');
+
+function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}
+function normalize(s){s=s.trim().replace(/^@+/,'').replace(/[^\w.]+$/g,''); return s ? '@'+s : ''}
+function addAccounts(arr){
+  const seen=new Set([...state.pending,...state.seen].map(x=>x.toLowerCase()));
+  for(const raw of arr){const u=normalize(raw);if(u&&!seen.has(u.toLowerCase())){state.pending.push(u);seen.add(u.toLowerCase())}}
+}
+function importAccounts(){
+  const raw=document.getElementById('bulk').value;
+  addAccounts(raw.split(/[\s,;]+/));document.getElementById('bulk').value='';closeImport();save();toast('Comptes ajoutés au radar ✦')
+}
+function markSeen(u){
+  state.pending=state.pending.filter(x=>x!==u);
+  if(!state.seen.includes(u))state.seen.unshift(u);
+  save();toast(u+' déplacé dans l’historique');
+}
+function restore(u){
+  state.seen=state.seen.filter(x=>x!==u);state.pending.unshift(u);save();toast(u+' remis dans les propositions');
+}
+function clearHistory(){if(confirm('Vider tout l’historique ?')){state.seen=[];save()}}
+function openInstagram(){window.location.href='instagram://app';setTimeout(()=>window.open('https://www.instagram.com/','_blank'),700)}
+function openProfile(u){window.open('https://www.instagram.com/'+u.slice(1)+'/','_blank')}
+function showPage(id){
+ document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));
+ document.querySelectorAll('.nav button').forEach((x,i)=>x.classList.toggle('active',['radar','history','settings'][i]===id));
+ window.scrollTo({top:0,behavior:'smooth'})
+}
+function openImport(){document.getElementById('modal').style.display='flex';setTimeout(()=>document.getElementById('bulk').focus(),50)}
+function closeImport(){document.getElementById('modal').style.display='none'}
+function toast(t){const x=document.getElementById('toast');x.textContent=t;x.classList.add('show');clearTimeout(window.tt);window.tt=setTimeout(()=>x.classList.remove('show'),1800)}
+function card(u,history=false,i=0){
+ const initials=u.replace('@','').slice(0,2).toUpperCase();
+ return `<div class="card" style="animation-delay:${Math.min(i,10)*35}ms">
+   <div class="avatar">${initials}</div><div class="info"><b>${u}</b><small>${history?'Déjà consulté':'Nouvelle proposition'}</small><span class="badge">${history?'historique':'à vérifier'}</span></div>
+   <button class="go" onclick="openProfile('${u}')">↗</button>
+   ${history?`<button class="go" onclick="restore('${u}')">↺</button>`:`<button class="go" onclick="markSeen('${u}')">✓</button>`}
+ </div>`
+}
+function render(){
+ const q=(document.getElementById('filter')?.value||'').toLowerCase();
+ const p=state.pending.filter(x=>x.toLowerCase().includes(q));
+ document.getElementById('pendingList').innerHTML=p.length?p.map((u,i)=>card(u,false,i)).join(''):`<div class="empty">${state.pending.length?'Aucun résultat.':'Aucun compte pour l’instant. Appuie sur « Ajouter plusieurs » pour commencer.'}</div>`;
+ document.getElementById('historyList').innerHTML=state.seen.length?state.seen.map((u,i)=>card(u,true,i)).join(''):`<div class="empty">Ton historique est vide.</div>`;
+ document.getElementById('pendingCount').textContent=state.pending.length;
+ document.getElementById('seenCount').textContent=state.seen.length;
+ document.getElementById('totalCount').textContent=state.pending.length+state.seen.length;
+}
+render();
+</script>
+</body>
+</html>
