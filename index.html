@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Story Radar — MVP</title>
+<style>
+body{font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;background:#f5f5f7;color:#111;margin:0}
+main{max-width:430px;margin:auto;padding:20px}
+h1{margin:0 0 4px}.muted{color:#666}
+.card{background:white;border-radius:16px;padding:16px;margin:14px 0;box-shadow:0 2px 10px #00000010}
+input,button{font:inherit} input{width:100%;padding:13px;border:1px solid #ddd;border-radius:12px;box-sizing:border-box}
+button{border:0;border-radius:12px;padding:12px 15px;background:#111;color:white;font-weight:700}
+button.secondary{background:#e9e9ed;color:#111}
+button:disabled{opacity:.45}
+.row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #eee}
+.row:last-child{border:0}.check{width:25px;height:25px;border:2px solid #aaa;border-radius:7px;display:grid;place-items:center}.check.on{background:#111;color:white}.check.on:after{content:"✓"}
+.user{font-weight:700}.actions{display:flex;gap:8px;margin-top:10px}.actions button{flex:1}
+.choice{display:flex;gap:8px}.choice button{background:#eee;color:#111}.choice .on{background:#111;color:#fff}
+#session{display:none}.center{text-align:center;padding:30px 0}.big{font-size:22px;font-weight:800}
+</style>
+</head>
+<body>
+<main>
+<section id="home">
+<h1>Story Radar — MVP</h1>
+<div class="muted">Test du fonctionnement avant le design.</div>
+
+<div class="card">
+  <input id="username" placeholder="@username" autocomplete="off">
+  <div class="actions"><button onclick="addAccount()">Ajouter</button><button class="secondary" onclick="clearAll()">Effacer</button></div>
+</div>
+
+<div class="card">
+  <div class="actions">
+    <button class="secondary" onclick="toggleAll()">Tout sélectionner</button>
+    <span style="padding:12px 0;font-weight:700" id="count">0 sélectionné</span>
+  </div>
+  <div id="accounts"></div>
+</div>
+
+<div class="card">
+  <b>Nombre de likes à faire par story</b>
+  <div class="choice" style="margin-top:10px">
+    <button data-n="1" onclick="setLikes(1)">1</button>
+    <button data-n="2" class="on" onclick="setLikes(2)">2</button>
+    <button data-n="3" onclick="setLikes(3)">3</button>
+  </div>
+  <button style="width:100%;margin-top:14px" onclick="start()">Lancer le test</button>
+</div>
+</section>
+
+<section id="session">
+<button class="secondary" onclick="back()">← Retour</button>
+<div class="center">
+  <div class="muted" id="progress"></div>
+  <div class="big" id="current"></div>
+  <p id="instruction"></p>
+  <button style="width:100%" onclick="openInstagram()">Ouvrir Instagram</button>
+  <button class="secondary" style="width:100%;margin-top:8px" onclick="next()">Compte suivant</button>
+</div>
+</section>
+</main>
+
+<script>
+let data=JSON.parse(localStorage.getItem('sr_accounts')||'[]');
+let likes=2, queue=[], pos=0;
+
+function save(){localStorage.setItem('sr_accounts',JSON.stringify(data))}
+function clean(u){return u.trim().replace(/^@/,'').replace(/[^a-zA-Z0-9._]/g,'')}
+function addAccount(){
+ const u=clean(document.getElementById('username').value);
+ if(!u)return;
+ if(!data.some(x=>x.u.toLowerCase()===u.toLowerCase())) data.push({u,selected:false});
+ document.getElementById('username').value=''; save(); render();
+}
+function render(){
+ const box=document.getElementById('accounts');box.innerHTML='';
+ data.forEach((a,i)=>{
+  const r=document.createElement('div');r.className='row';
+  r.innerHTML=`<div class="check ${a.selected?'on':''}"></div><div style="flex:1"><div class="user">@${a.u}</div></div><button class="secondary" onclick="remove(${i})">Suppr.</button>`;
+  r.querySelector('.check').onclick=()=>{a.selected=!a.selected;save();render()};
+  box.appendChild(r);
+ });
+ document.getElementById('count').textContent=data.filter(x=>x.selected).length+' sélectionné(s)';
+}
+function remove(i){data.splice(i,1);save();render()}
+function clearAll(){data=[];save();render()}
+function toggleAll(){const all=data.length&&data.every(x=>x.selected);data.forEach(x=>x.selected=!all);save();render()}
+function setLikes(n){likes=n;document.querySelectorAll('[data-n]').forEach(b=>b.classList.toggle('on',+b.dataset.n===n))}
+function start(){
+ queue=data.filter(x=>x.selected);
+ if(!queue.length){alert('Sélectionne au moins un compte.');return}
+ pos=0;document.getElementById('home').style.display='none';document.getElementById('session').style.display='block';update()
+}
+function update(){
+ const a=queue[pos];
+ document.getElementById('progress').textContent=`${pos+1} / ${queue.length}`;
+ document.getElementById('current').textContent='@'+a.u;
+ document.getElementById('instruction').textContent=`Fais ${likes} like(s) sur la story, puis reviens ici et passe au compte suivant.`;
+}
+function openInstagram(){
+ // Ouvre le profil public dans Instagram si le schéma est pris en charge.
+ window.location.href='instagram://user?username='+encodeURIComponent(queue[pos].u);
+ setTimeout(()=>{window.open('https://www.instagram.com/'+encodeURIComponent(queue[pos].u)+'/','_blank')},700);
+}
+function next(){
+ if(pos<queue.length-1){pos++;update()}
+ else{alert('Test terminé.');back()}
+}
+function back(){document.getElementById('session').style.display='none';document.getElementById('home').style.display='block';render()}
+render();
+</script>
+</body>
+</html>
